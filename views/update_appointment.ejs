@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8" />
+    <title>Оновити консультацію</title>
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+    />
+</head>
+<body>
+<div class="container mt-4">
+    <div class="bg-primary text-white p-3 rounded">
+        <h2>Оновити консультацію</h2>
+    </div>
+
+    <form id="appointmentForm" class="mt-4">
+        <label class="form-label">Клієнт</label>
+        <select id="client_id" class="form-control">
+            <% clients.forEach(c => { %>
+                <option
+                        value="<%= c.client_id %>"
+                        <%= c.client_id === appointment.client_id ? "selected" : "" %>
+                >
+                    <%= c.client_name %>
+                </option>
+            <% }) %>
+        </select>
+
+        <label class="form-label mt-3">Дата</label>
+        <input
+                type="date"
+                class="form-control"
+                id="appointment_date"
+                value="<%= appointment.appointment_date.toISOString().split('T')[0] %>"
+        />
+
+        <label class="form-label mt-3">Час</label>
+        <input
+                type="time"
+                class="form-control"
+                id="appointment_time"
+                value="<%= appointment.appointment_time %>"
+        />
+
+        <label class="form-label mt-3">Тема</label>
+        <input
+                type="text"
+                class="form-control"
+                id="topic"
+                value="<%= appointment.topic %>"
+        />
+
+        <label class="form-label mt-3">Примітки</label>
+        <textarea class="form-control" id="notes"><%= appointment.notes %></textarea>
+
+        <button type="submit" class="btn btn-success mt-4">Оновити</button>
+        <a href="/appointments" class="btn btn-secondary mt-4">Скасувати</a>
+    </form>
+</div>
+
+<!-- СКРИПТ ПІСЛЯ HTML -->
+<script>
+    document
+        .getElementById("appointmentForm")
+        .addEventListener("submit", function (event) {
+            event.preventDefault();
+            updateAppointment();
+        });
+
+    function updateAppointment() {
+        fetch("/appointments/update/<%= appointment.appointment_id %>", {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                client_id: document.getElementById("client_id").value,
+                appointment_date: document.getElementById("appointment_date").value,
+                appointment_time: document.getElementById("appointment_time").value,
+                topic: document.getElementById("topic").value,
+                notes: document.getElementById("notes").value,
+            }),
+        })
+            .then((res) => res.json())
+            .then((result) => {
+                window.location.href = result.redirect;
+            })
+            .catch((err) => alert("Помилка при оновленні"));
+    }
+</script>
+</body>
+</html>

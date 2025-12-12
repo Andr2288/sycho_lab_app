@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8" />
+    <title>Оновити дані клієнта</title>
+    <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    />
+</head>
+
+<body>
+<div class="container mt-4">
+    <div class="bg-success text-white p-3 rounded">
+        <h2 class="m-0">Оновити дані клієнта</h2>
+    </div>
+
+    <!-- Форма НЕ надсилає POST! -->
+    <form onsubmit="makeUpdateRequest(); return false;" class="mt-4">
+        <!-- ID (нередагований) -->
+        <div class="mb-3">
+            <label class="form-label">ID клієнта</label>
+            <input
+                    type="text"
+                    class="form-control"
+                    value="<%= client.client_id %>"
+                    disabled
+            />
+        </div>
+
+        <!-- Ім'я -->
+        <div class="mb-3">
+            <label for="client_name" class="form-label">Ім'я клієнта</label>
+            <input
+                    type="text"
+                    id="client_name"
+                    name="client_name"
+                    class="form-control"
+                    value="<%= client.client_name %>"
+                    required
+            />
+        </div>
+
+        <!-- Вік -->
+        <div class="mb-3">
+            <label for="age" class="form-label">Вік</label>
+            <input
+                    type="number"
+                    id="age"
+                    name="age"
+                    class="form-control"
+                    value="<%= client.age %>"
+                    required
+            />
+        </div>
+
+        <!-- Адреса -->
+        <div class="mb-3">
+            <label for="client_addr" class="form-label">Адреса</label>
+            <input
+                    type="text"
+                    id="client_addr"
+                    name="client_addr"
+                    class="form-control"
+                    value="<%= client.client_addr %>"
+            />
+        </div>
+
+        <!-- Телефон -->
+        <div class="mb-3">
+            <label for="client_tel" class="form-label">Телефон</label>
+            <input
+                    type="text"
+                    id="client_tel"
+                    name="client_tel"
+                    class="form-control"
+                    value="<%= client.client_tel %>"
+            />
+        </div>
+
+        <!-- Email -->
+        <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    class="form-control"
+                    value="<%= client.email %>"
+            />
+        </div>
+
+        <!-- Кнопки -->
+        <button type="submit" class="btn btn-primary">Оновити</button>
+        <a href="/client" class="btn btn-secondary">Скасувати</a>
+    </form>
+</div>
+
+<!-- JS логіка -->
+<script>
+    function makeUpdateRequest() {
+        const body = {
+            client_name: document.getElementById("client_name").value,
+            age: document.getElementById("age").value,
+            client_addr: document.getElementById("client_addr").value,
+            client_tel: document.getElementById("client_tel").value,
+            email: document.getElementById("email").value,
+        };
+
+        fetch("/client/update/<%= client.client_id %>", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+        })
+            .then((res) => res.json())
+            .then((result) => {
+                window.location.href = result.redirect;
+            })
+            .catch((err) => {
+                alert("Помилка сервера");
+                console.error(err);
+            });
+    }
+</script>
+</body>
+</html>

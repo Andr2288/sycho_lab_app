@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8" />
+    <title>Статистика за період</title>
+    <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    />
+</head>
+
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/client">Психологічна база</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="/client">Клієнти</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/appointments">Записи</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/tests">Результати тестувань</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a
+                            class="nav-link active"
+                            href="#"
+                            id="navbarDropdown"
+                            role="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                    >
+                        Статистика
+                    </a>
+                    <ul
+                            class="dropdown-menu dropdown-menu-end"
+                            aria-labelledby="navbarDropdown"
+                    >
+                        <li>
+                            <a class="dropdown-item" href="/stat/clients_activity">
+                                Статистика активності клієнтів
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="/stat/load">
+                                Навантаження за період
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <h2>Навантаження за період</h2>
+    <p class="text-muted"><%= startDate %> — <%= endDate %></p>
+
+    <h4>Найбільш завантажений день:</h4>
+    <p class="text-success fw-bold">
+        <%= topDay.weekday %> — <%= topDay.cnt %> консультацій
+    </p>
+
+    <h4>Найменш завантажений день:</h4>
+    <p class="text-danger fw-bold">
+        <%= bottomDay.weekday %> — <%= bottomDay.cnt %> консультацій
+    </p>
+
+    <h4 class="mt-4">Топ-3 пікових години</h4>
+    <ul>
+        <% topHours.forEach(h => { %>
+            <li><%= h.hour %>:00 — <%= h.cnt %> консультацій</li>
+        <% }) %>
+    </ul>
+
+    <hr />
+
+    <h3 class="mt-4">Навантаження по годинах</h3>
+    <table class="table table-bordered mt-2">
+        <tr>
+            <th>Година</th>
+            <th>Кількість</th>
+        </tr>
+        <% hours.forEach(h => { %>
+            <tr>
+                <td><%= h.hour %>:00</td>
+                <td><%= h.count %></td>
+            </tr>
+        <% }) %>
+    </table>
+
+    <h3 class="mt-4">Навантаження по днях тижня</h3>
+    <table class="table table-striped mt-2">
+        <tr>
+            <th>День</th>
+            <th>Кількість консультацій</th>
+        </tr>
+        <% weekdays.forEach(w => { %>
+            <tr>
+                <td><%= w.weekday %></td>
+                <td><%= w.count %></td>
+            </tr>
+        <% }) %>
+    </table>
+
+    <a href="/stat/load">
+        <button class="btn btn-secondary mt-3">← Нова статистика</button>
+    </a>
+    <a href="/client">
+        <button class="btn btn-primary mt-3">На головну</button>
+    </a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

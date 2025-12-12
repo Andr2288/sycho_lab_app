@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8" />
+    <title>Оновити тест</title>
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+    />
+</head>
+<body>
+<div class="container mt-4">
+    <div class="bg-primary text-white p-3 rounded">
+        <h2>Оновити результат тесту</h2>
+    </div>
+
+    <form id="testForm" class="mt-4">
+        <label class="form-label">Клієнт</label>
+        <select id="client_id" class="form-control">
+            <% clients.forEach(c => { %>
+                <option
+                        value="<%= c.client_id %>"
+                        <%= c.client_id === test.client_id ? "selected" : "" %>
+                >
+                    <%= c.client_name %>
+                </option>
+            <% }) %>
+        </select>
+
+        <label class="form-label mt-3">Назва тесту</label>
+        <input
+                type="text"
+                class="form-control"
+                id="test_name"
+                value="<%= test.test_name %>"
+        />
+
+        <label class="form-label mt-3">Дата тесту</label>
+        <input
+                type="date"
+                class="form-control"
+                id="test_date"
+                value="<%= test.test_date.toISOString().split('T')[0] %>"
+        />
+
+        <label class="form-label mt-3">Оцінка</label>
+        <input
+                type="number"
+                class="form-control"
+                id="score"
+                value="<%= test.score %>"
+        />
+
+        <label class="form-label mt-3">Висновок</label>
+        <textarea class="form-control" id="conclusion"><%= test.conclusion %></textarea>
+
+        <button type="submit" class="btn btn-success mt-4">Оновити</button>
+        <a href="/tests" class="btn btn-secondary mt-4">Скасувати</a>
+    </form>
+</div>
+
+<!-- Скрипт ПІСЛЯ HTML -->
+<script>
+    document
+        .getElementById("testForm")
+        .addEventListener("submit", function (event) {
+            event.preventDefault();
+            updateTest();
+        });
+
+    function updateTest() {
+        fetch("/tests/update/<%= test.test_id %>", {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                client_id: document.getElementById("client_id").value,
+                test_name: document.getElementById("test_name").value,
+                test_date: document.getElementById("test_date").value,
+                score: document.getElementById("score").value,
+                conclusion: document.getElementById("conclusion").value,
+            }),
+        })
+            .then((res) => res.json())
+            .then((result) => {
+                window.location.href = result.redirect;
+            })
+            .catch((err) => alert("Помилка при оновленні тесту"));
+    }
+</script>
+</body>
+</html>
